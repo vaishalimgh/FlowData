@@ -5,12 +5,12 @@
 
 library(tidyverse)
 
+# Clear environment variables
+rm(list = ls())
+
 # Set working directory
 repo_root <- system("git rev-parse --show-toplevel", intern = T)
 setwd(paste0(repo_root, "/AnalysisVaishali"))
-
-# Clear environment variables
-rm(list = ls())
 
 # Read in the merged CSV file
 flow_df <- read.csv("../Merged_Flow_Data.csv")
@@ -190,13 +190,14 @@ sds <- as.data.frame(sds)
 sds$X <- rownames(sds)
 
 celltypes <- list() #generate an empty list to make saving easier
+csv_files <- list.files("04.1_Regression_Results", pattern = "\\.csv$", full.names = TRUE)
 
 # Then loop through each csv file and generate a plot:
 for(csv in csv_files){
   print(csv)
   coef_data <- read.csv(csv) # Read in the csv file
   
-  celltype <- gsub(".csv", "", csv) # get a character string of the cell type name
+  celltype <- sub("\\.csv$", "", basename(csv))
   celltypes <- unlist(append(celltypes, celltype)) # Add the character string to your list for saving
   
   coef_data <- right_join(coef_data, sds) # Merge the standard deviations with the csv (right join removes intercept)
